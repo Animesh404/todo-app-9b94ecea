@@ -8,11 +8,12 @@ import {
   Input,
   Text,
   VStack,
+  Select,
 } from "@chakra-ui/react"
 import { useState } from "react"
 import { FaPlus } from "react-icons/fa"
 
-import { type ItemCreate, ItemsService } from "@/client"
+import { type ItemCreate, ItemsService, type TodoPriority } from "@/client"
 import type { ApiError } from "@/client/core/ApiError"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
@@ -42,6 +43,9 @@ const AddItem = () => {
     defaultValues: {
       title: "",
       description: "",
+      priority: "medium" as TodoPriority,
+      is_completed: false,
+      due_date: "",
     },
   })
 
@@ -73,9 +77,14 @@ const AddItem = () => {
       onOpenChange={({ open }) => setIsOpen(open)}
     >
       <DialogTrigger asChild>
-        <Button value="add-item" my={4}>
-          <FaPlus fontSize="16px" />
-          Add Item
+        <Button 
+          value="add-item" 
+          my={4}
+          className="neobrutalist-button"
+          size="lg"
+        >
+          <FaPlus fontSize="20px" />
+          Add New Todo
         </Button>
       </DialogTrigger>
       <DialogContent>

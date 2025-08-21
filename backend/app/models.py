@@ -1,4 +1,6 @@
 import uuid
+from datetime import datetime
+from enum import Enum
 
 from pydantic import EmailStr
 from sqlmodel import Field, Relationship, SQLModel
@@ -56,20 +58,37 @@ class UsersPublic(SQLModel):
     count: int
 
 
+class TodoPriority(str, Enum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
 # Shared properties
 class ItemBase(SQLModel):
     title: str = Field(min_length=1, max_length=255)
     description: str | None = Field(default=None, max_length=255)
+    is_completed: bool = Field(default=False)
+    priority: TodoPriority = Field(default=TodoPriority.MEDIUM)
+    due_date: datetime | None = Field(default=None)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    completed_at: datetime | None = Field(default=None)
 
 
 # Properties to receive on item creation
-class ItemCreate(ItemBase):
-    pass
+class ItemCreate(SQLModel):
+    title: str = Field(min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=255)
 
 
 # Properties to receive on item update
 class ItemUpdate(ItemBase):
     title: str | None = Field(default=None, min_length=1, max_length=255)  # type: ignore
+    description: str | None = Field(default=None, max_length=255)
+    is_completed: bool | None = Field(default=None)
+    priority: TodoPriority | None = Field(default=None)
+    due_date: datetime | None = Field(default=None)
+    completed_at: datetime | None = Field(default=None)
 
 
 # Database model, database table inferred from class name

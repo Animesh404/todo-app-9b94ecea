@@ -1,11 +1,12 @@
 import uuid
+from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from sqlmodel import func, select
 
 from app.api.deps import CurrentUser, SessionDep
-from app.models import Item, ItemCreate, ItemPublic, ItemsPublic, ItemUpdate, Message
+from app.models import Item, ItemCreate, ItemPublic, ItemsPublic, ItemUpdate, Message, TodoPriority
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -61,7 +62,17 @@ def create_item(
     """
     Create new item.
     """
-    item = Item.model_validate(item_in, update={"owner_id": current_user.id})
+    from app.models import TodoPriority
+    
+    item_data = item_in.model_dump()
+    item_data["owner_id"] = current_user.id
+    item_data["created_at"] = datetime.utcnow()
+    item_data["is_completed"] = False
+    item_data["priority"] = "medium"  # Use lowercase string value
+    item_data["due_date"] = None
+    item_data["completed_at"] = None
+    
+    item = Item.model_validate(item_data)
     session.add(item)
     session.commit()
     session.refresh(item)
